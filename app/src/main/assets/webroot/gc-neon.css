@@ -1,0 +1,24 @@
+/* GC V2Ray Neon Lime: presentation only; native modes and original controls remain intact. */
+.container{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+.container > header{position:relative;padding:20px 0 12px;margin:0;background:transparent;z-index:100}
+.container > header h1{font-size:25px;letter-spacing:-.8px;margin:0}
+.gc-version{font-size:10px;letter-spacing:0;color:var(--md-primary);border:1px solid var(--md-outline-variant);border-radius:20px;padding:3px 6px;vertical-align:middle;white-space:nowrap}
+.container > header .header-actions{gap:7px;margin-left:6px}
+.container > header .header-top-row:nth-child(2){background:radial-gradient(ellipse at 50% 20%,rgba(var(--md-primary-rgb),.14),transparent 75%),var(--md-surface-1);border:1px solid var(--md-outline-variant);border-bottom:0;border-radius:24px 24px 0 0;margin:19px 0 0;padding:16px 12px 13px;text-align:center;justify-content:center}
+.gc-mode-label{font-size:11px;color:var(--md-primary);letter-spacing:.6px;font-weight:700;margin:0 0 14px}
+.gc-emblem{width:98px;height:98px;border-radius:50%;border:1px solid var(--md-primary);display:grid;place-items:center;margin:1px auto 14px;color:var(--md-primary);background:var(--md-surface-2);box-shadow:0 0 0 6px rgba(var(--md-primary-rgb),.08),0 0 0 7px rgba(var(--md-primary-rgb),.2),0 6px 32px rgba(var(--md-primary-rgb),.12);padding:0;cursor:pointer;transition:background .2s,box-shadow .2s,transform .15s}
+.gc-emblem:disabled{opacity:.65;cursor:wait}.gc-emblem:not(:disabled):active{transform:scale(.96)}.gc-emblem:focus-visible{outline:2px solid var(--md-primary);outline-offset:10px}.gc-emblem svg{width:47px;height:47px}
+.gc-running .gc-emblem{background:var(--md-primary);color:var(--md-on-primary);animation:gc-pulse 2.8s ease-in-out infinite}
+@keyframes gc-pulse{50%{box-shadow:0 0 0 8px rgba(var(--md-primary-rgb),.18),0 0 36px rgba(var(--md-primary-rgb),.4)}}
+.gc-session{margin:0 auto 12px;text-align:center}#gc-elapsed{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1.5px;line-height:1.2}#gc-timer-label{font-size:11px;color:var(--md-on-surface-variant);margin-top:4px}.gc-running #gc-elapsed{color:var(--md-primary)}
+.header-control-actions{background:var(--md-surface-1);border:1px solid var(--md-outline-variant);border-top:0;border-radius:0 0 24px 24px;padding:4px 14px 15px;gap:9px}
+.header-control-actions .btn{min-width:0;white-space:normal;font-size:12px;font-weight:750;border-radius:14px;padding:13px 8px;min-height:46px}
+:root .header-control-actions .btn-start{background:var(--md-primary);color:var(--md-on-primary)}
+:root .header-control-actions .btn-stop{background:var(--md-surface-3);color:var(--md-on-surface);border:1px solid var(--md-outline-variant)}
+.dash-head{margin:13px 0 8px}.dash-more-btn{background:var(--md-surface-2);border:1px solid var(--md-outline-variant);border-radius:13px;color:var(--md-primary);width:36px;height:36px}
+.config-item.builtin-node{border-radius:18px;margin:0 0 12px;background:var(--md-surface-2);border:1px solid var(--md-outline-variant)}.category-group{border-radius:20px;background:var(--md-surface-1);border:1px solid var(--md-outline-variant);margin-bottom:14px}.category-header{border-radius:20px 20px 0 0;padding:14px}.config-item{padding:13px 14px;gap:9px;min-height:64px}.config-item.selected{border-color:var(--md-primary)}.settings-group-box,.settings-form-panel,.dash-card{border-radius:20px}.tab-menu-dropdown,.dash-more-menu{max-height:65vh;overflow:auto}
+.gc-nav{position:fixed;z-index:105;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,600px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--md-surface-1);border-top:1px solid var(--md-outline-variant);padding:7px 8px calc(11px + env(safe-area-inset-bottom));gap:2px}
+.gc-nav button{position:relative;min-width:0;min-height:54px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;border:0;background:transparent;color:var(--md-on-surface-variant);font:500 10px system-ui;cursor:pointer;padding:8px 1px}.gc-nav button svg{width:23px;height:23px}.gc-nav button span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.gc-nav button.gc-current{color:var(--md-primary)}.gc-nav button.gc-current:before{content:'';position:absolute;top:-8px;width:29px;height:3px;border-radius:0 0 4px 4px;background:var(--md-primary)}.gc-nav button:focus-visible{outline:1px solid var(--md-primary);border-radius:8px}
+/* Avoid hiding the original popup menus behind navigation. */
+body:has(.tab-menu-dropdown.show) .gc-nav,body:has(.dash-more-menu.show) .gc-nav{z-index:90}
+@media(max-width:365px){.container > header h1{font-size:21px}.gc-version{font-size:9px}.container{padding-left:12px;padding-right:12px}}@media(prefers-reduced-motion:reduce){.gc-running .gc-emblem{animation:none}}
