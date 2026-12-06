@@ -3286,19 +3286,14 @@ html.has-bg .category-group:has(> .nodes-list[style*="display: none"]) > .catego
 /* ===== Traffic monitor tab ===== */
 .traffic-tunnel-pane { display: contents; }
 
-.hotspot-max-row { flex-wrap: wrap; gap: 10px; }
-.hotspot-max-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.hotspot-max-controls input {
-    width: 76px;
+#shizuku-share-box .setting-item-column .btn {
     min-height: 44px;
-    padding: 6px 8px;
-    border: 1px solid var(--md-outline-variant);
-    border-radius: var(--md-shape-sm);
-    color: var(--md-on-surface);
-    background: var(--md-surface-2);
-    font: inherit;
+    margin-top: 0;
+    white-space: normal;
 }
-.hotspot-max-controls .btn { min-height: 44px; }
+.hotspot-max-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.hotspot-max-controls input[type="number"] { width: 88px; min-height: 44px; }
+.hotspot-max-controls .btn { flex: 1; }
 #tab-hotspot .latency-toolbar { flex-wrap: wrap; gap: 8px; }
 #tab-hotspot .latency-toolbar h4 { margin: 0; }
 #traffic-root-actions[hidden] { display: none; }

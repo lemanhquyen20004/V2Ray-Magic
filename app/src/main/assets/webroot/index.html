@@ -939,11 +939,11 @@
                 <h3 data-i18n="gc_nav_hotspot">Wi-Fi hotspot</h3>
                 <p class="lan-bypass-desc" data-i18n="desc_shizuku_share">Lets hotspot and USB-tethering clients use the proxy without root. Needs Shizuku running, Android 13+ (Android 11-12 only with an updated tethering module) and the proxy running.</p>
                 <p class="lan-bypass-desc" id="shizuku-desc-root" style="display:none" data-i18n="desc_shizuku_share_root">Root mode: starts the sharing helper straight from the root shell, no Shizuku and no adb pairing.</p>
-                <div class="setting-item-row">
+                <div class="setting-item-row setting-item-column">
                     <label><span data-i18n="lbl_shizuku_status">Status</span><small id="shizuku-status-text" role="status">-</small></label>
                     <button type="button" class="btn btn-primary" id="shizuku-action-btn" onclick="shizukuShareAction()" data-i18n="hotspot_start_wifi">Turn on hotspot</button>
                 </div>
-                <form class="setting-item-row hotspot-max-row" id="hotspot-limit-form" onsubmit="event.preventDefault(); saveHotspotMaxClients()">
+                <form class="setting-item-row setting-item-column" id="hotspot-limit-form" onsubmit="event.preventDefault(); saveHotspotMaxClients()">
                     <label for="hotspot-max-clients">
                         <span data-i18n="hotspot_max_clients">Maximum connected devices</span>
                         <small data-i18n="hotspot_max_hint">0 uses the Android setting. Applies the next time you turn on the hotspot.</small>
@@ -953,7 +953,7 @@
                         <button type="submit" class="btn btn-secondary" id="hotspot-max-save" data-i18n="hotspot_max_save">Save limit</button>
                     </div>
                 </form>
-                <div class="setting-item-row" id="adb-pair-row" style="display:none">
+                <div class="setting-item-row setting-item-column" id="adb-pair-row" style="display:none">
                     <label><span data-i18n="lbl_adb_pair">adb pairing (no Shizuku)</span><small id="adb-status-text">-</small></label>
                     <button type="button" class="btn btn-secondary" id="adb-pair-btn" onclick="adbPairAction()" data-i18n="btn_adb_pair">Pair</button>
                 </div>
