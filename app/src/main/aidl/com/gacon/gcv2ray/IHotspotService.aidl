@@ -27,7 +27,7 @@ interface IHotspotService {
 
     /**
      * Creates the TUN and registers it as a test network. {@code options} is JSON
-     * ({"wifi":bool,"usb":bool}); {@code lifetime} is a Binder owned by the app, when it dies the
+     * ({"wifi":bool,"usb":bool,"maxClients":int}); {@code lifetime} is a Binder owned by the app, when it dies the
      * session is torn down. Returns the status JSON.
      */
     String prepare(String options, IBinder lifetime) = 3;

@@ -15,6 +15,7 @@
     // Modals closed by calling a global function / by clicking a button (so promises resolve,
     // temporary state is reset, ...). Anything else visible gets display:none as a last resort.
     var CLOSE_FN = {
+        'tab-menu': 'closeTabMenu',
         'edit-node-modal': 'closeEditNodeModal',
         'proxy-chain-modal': 'closeProxyChainModal',
         'import-routing-modal': 'closeImportRoutingModal',
@@ -128,7 +129,7 @@
         OVERLAYS.forEach(function (id) {
             var el = document.getElementById(id);
             if (!el) return;
-            mo.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+            mo.observe(el, { attributes: true, attributeFilter: ['style', 'class', 'open'] });
             if (isShown(el)) onOverlayChange(el);
         });
     }

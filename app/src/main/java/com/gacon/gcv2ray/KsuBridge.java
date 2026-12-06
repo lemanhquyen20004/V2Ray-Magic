@@ -839,7 +839,7 @@ final class KsuBridge {
         activity.startActivity(i);
     }
 
-    /** options: {"wifi":bool,"usb":bool}. Callback gets (errno, stdout, "code|detail"). */
+    /** options: {"wifi":bool,"usb":bool,"maxClients":int}. Callback gets (errno, stdout, "code|detail"). */
     @JavascriptInterface
     public void hotspotStart(String options, String callback) {
         if (callback == null || !CB_RE.matcher(callback).matches() || activity == null) return;

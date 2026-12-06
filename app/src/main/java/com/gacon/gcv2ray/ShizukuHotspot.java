@@ -243,10 +243,16 @@ final class ShizukuHotspot {
     static void stop(final Context ctx, final Done done) {
         final Context app = ctx.getApplicationContext();
         EXEC.execute(() -> {
+            String problem;
             synchronized (OP) {
-                teardown(app, IDLE, "stopped", "");
+                problem = teardown(app, IDLE, "stopped", "");
+                if (problem != null) {
+                    state = ERROR;
+                    detail = problem;
+                    errorCode = "failed";
+                }
             }
-            reply(done, new Object[]{0, "stopped\n", ""});
+            reply(done, problem == null ? new Object[]{0, "stopped\n", ""} : fail("failed", problem));
         });
     }
 
@@ -261,6 +267,7 @@ final class ShizukuHotspot {
             try {
                 o.put("wifi", st.optBoolean("shizukuShareWifi", true));
                 o.put("usb", st.optBoolean("shizukuShareUsb", false));
+                o.put("maxClients", st.optInt("shizukuMaxClients", 0));
             } catch (JSONException ignored) {
             }
             doStart(app, o.toString());
@@ -380,14 +387,17 @@ final class ShizukuHotspot {
     }
 
     /** Undoes everything, in the order that never leaves clients on a dead upstream. Holds {@link #OP}. */
-    private static void teardown(Context app, String newState, String why, String code) {
+    private static String teardown(Context app, String newState, String why, String code) {
         stopping = true;
         stopPoller();
         IHotspotService svc = service;
+        String problem = null;
         if (svc != null) {
             try {
-                svc.stop();
-            } catch (Throwable ignored) {
+                JSONObject stopped = new JSONObject(svc.stop());
+                if ("ERROR".equals(stopped.optString("state"))) problem = stopped.optString("detail", "hotspot could not stop");
+            } catch (Throwable t) {
+                problem = "could not confirm hotspot stopped: " + t.getMessage();
             }
         }
         killBridge();
@@ -397,6 +407,7 @@ final class ShizukuHotspot {
         errorCode = code;
         if (IDLE.equals(newState)) remote = new JSONObject();
         stopping = false;
+        return problem;
     }
 
     // ------------------------------------------------------------ Shizuku binding

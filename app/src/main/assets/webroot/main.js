@@ -3845,48 +3845,19 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-function toggleTabMenu(event) {
+function openTabMenu(event) {
     event.stopPropagation();
-    const menu = document.getElementById('tab-menu');
-    const isOpen = menu.classList.contains('show');
     closeAllMenus();
-    if (!isOpen) {
-        menu.classList.add('show');
-        document.getElementById('tab-menu-btn').setAttribute('aria-expanded', 'true');
-        const current = menu.querySelector('.tab-menu-item.active') || menu.querySelector('.tab-menu-item');
-        if (current) current.focus();
-    }
+    document.getElementById('tab-menu').showModal();
+    document.getElementById('tab-menu-btn').setAttribute('aria-expanded', 'true');
 }
 
 function closeTabMenu() {
     const menu = document.getElementById('tab-menu');
-    if (menu) menu.classList.remove('show');
-    const btn = document.getElementById('tab-menu-btn');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (!menu?.open) return;
+    menu.close();
+    document.getElementById('tab-menu-btn').setAttribute('aria-expanded', 'false');
 }
-
-// Keyboard support for the tab menu: Esc closes and returns focus to the
-// button, arrow keys / Home / End move between items.
-document.addEventListener('keydown', (e) => {
-    const menu = document.getElementById('tab-menu');
-    if (!menu || !menu.classList.contains('show')) return;
-    if (e.key === 'Escape') {
-        closeTabMenu();
-        document.getElementById('tab-menu-btn').focus();
-        return;
-    }
-    const items = Array.from(menu.querySelectorAll('.tab-menu-item'));
-    const i = items.indexOf(document.activeElement);
-    let next = -1;
-    if (e.key === 'ArrowDown') next = (i + 1) % items.length;
-    else if (e.key === 'ArrowUp') next = (i - 1 + items.length) % items.length;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = items.length - 1;
-    if (next >= 0) {
-        e.preventDefault();
-        items[next].focus();
-    }
-});
 
 function toggleImportAddMenu(event) {
     event.stopPropagation();
@@ -4213,8 +4184,9 @@ function _resumeBackgroundWork() {
         syncLatencyMonitorState();
     } else if (activeTab === 'tab-log') {
         startLogAutoRefresh();
-    } else if (activeTab === 'tab-traffic') {
+    } else if (_isTrafficTabActive()) {
         startTrafficPolling();
+        if (activeTab === 'tab-hotspot') refreshShizukuShare();
     }
 }
 
@@ -4255,7 +4227,7 @@ function escapeHtml(str) {
 // apply them (save + apply like the Save button), drop them, or stay on the tab.
 // "Changed" = the tab's form (and the DNS lists staged by the DNS modal) differs from
 // how it looked when the tab was entered or last saved.
-const _TAB_FORM_IGNORE = new Set(['set-runmode', 'set-shizuku-wifi', 'set-shizuku-usb', 'set-shizuku-auto']);
+const _TAB_FORM_IGNORE = new Set(['set-runmode']);
 const _tabBaselines = {};
 
 const TAB_UNSAVED_GUARDS = {
@@ -4305,6 +4277,7 @@ function isTabDirty(tabId) {
 let _tabGuardBusy = false;
 
 function switchTab(tabId, evt) {
+    closeTabMenu();
     const prevTabId = document.querySelector('.tab-content.active')?.id;
     const g = TAB_UNSAVED_GUARDS[prevTabId];
     if (g && prevTabId !== tabId && isTabDirty(prevTabId)) {
@@ -4325,7 +4298,7 @@ function switchTab(tabId, evt) {
                 g.rebind();
             }
             markTabClean(prevTabId);
-            _switchTabNow(tabId, null);
+            window.switchTab(tabId);
         });
         return;
     }
@@ -4367,10 +4340,10 @@ function _switchTabNow(tabId, evt) {
 
     // The traffic monitor polls only while its tab is open. In root mode the iptables
     // counters keep running in the kernel in between; only the polling stops.
-    if (tabId === 'tab-traffic') {
-        if (prevTabId !== 'tab-traffic') startTrafficMonitor();
-    } else if (prevTabId === 'tab-traffic') {
-        stopTrafficPolling();
+    if (prevTabId !== tabId) {
+        if (_isTrafficTabActive()) startTrafficMonitor();
+        else if (prevTabId === 'tab-traffic' || prevTabId === 'tab-hotspot') stopTrafficPolling();
+        if (tabId === 'tab-hotspot') refreshShizukuShare();
     }
 
     if (tabId === 'tab-routing') {
@@ -4963,6 +4936,7 @@ function bindSettingsToFormView() {
     document.getElementById('set-networkmode').value = advSettings.networkMode ?? 0;
     refreshUpstreamIfaceOptions(advSettings.upstreamIface);
     document.getElementById('set-allowtether').checked = advSettings.allowTether !== false;
+    document.getElementById('hotspot-max-clients').value = savedHotspotMaxClients();
     document.getElementById('set-bypassvpn').checked = advSettings.bypassVpnService !== false;
     migrateLanBypassSetting();
     renderLanBypassList();
@@ -5029,8 +5003,7 @@ function saveAdvancedSettingsForm(isLangOnly = false) {
         // Nothing on this form is read by apply_routing_rules, so the
         // default soft reload is enough: swap the xray process, leave the
         // iptables/policy routing rules as they are. The OS-level switches
-        // (apply-on mode, IPv6, tether, bypass interfaces) live on the
-        // Network tab and are saved by saveNetworkSettingsForm() below.
+        // (apply-on mode, IPv6, bypass interfaces) live on the Network tab.
         applyActiveConfig();
     });
     if (!isLangOnly) markTabClean('tab-settings');
@@ -5050,7 +5023,7 @@ async function resetTrafficSettings() {
 }
 
 // Network tab: the switches apply_routing_rules reads directly (apply-on
-// mode, IPv6, tether, LAN, bypass interfaces). Unlike a node switch or an Xray-level
+// mode, IPv6, LAN, bypass interfaces). Unlike a node switch or an Xray-level
 // routing-rule edit, changing them requires the iptables rules to be torn
 // down and rebuilt, so this always forces the full restart.
 // Only touches its own fields on advSettings; everything else already lives
@@ -5060,7 +5033,6 @@ function saveNetworkSettingsForm() {
     advSettings.upstreamIface = sanitizeUpstreamIface(document.getElementById('set-upstreamiface').value);
     advSettings.enableIPv6 = document.getElementById('set-enableipv6').checked;
     advSettings.enableIPv6ULA = document.getElementById('set-enableipv6ula').checked;
-    advSettings.allowTether = document.getElementById('set-allowtether').checked;
     advSettings.bypassVpnService = document.getElementById('set-bypassvpn').checked;
     advSettings.lanProxyCidrs = collectLanProxyCidrs();
     delete advSettings.includeLan;
@@ -7096,36 +7068,16 @@ let _tmonHist = [];             // [{ up, down }] in bytes/s, newest last
 // IP does not, so a device would fall apart into bare IPs once its entry expired.
 let _tmonMacMemo = {};
 
-// Which sub-tab is showing ('tun' | 'ip'); remembered while the user is on other tabs.
-let _tmonSub = 'tun';
-
-// The visible sub-tab, or null while the Traffic tab itself is not the active one.
+// Tunnel counters live under Traffic; per-device counters live under Hotspot.
 function _activeTrafficTab() {
-    return document.querySelector('.tab-content.active')?.id === 'tab-traffic' ? _tmonSub : null;
+    const id = document.querySelector('.tab-content.active')?.id;
+    if (id === 'tab-traffic') return 'tun';
+    if (id === 'tab-hotspot') return 'ip';
+    return null;
 }
 
 function _isTrafficTabActive() {
     return _activeTrafficTab() !== null;
-}
-
-function _tmonSyncSubtabs() {
-    for (const name of ['tun', 'ip']) {
-        const on = name === _tmonSub;
-        const btn = document.getElementById('traffic-subtab-' + name);
-        if (btn) {
-            btn.classList.toggle('active', on);
-            btn.setAttribute('aria-selected', on ? 'true' : 'false');
-        }
-        document.getElementById('traffic-pane-' + name)?.classList.toggle('active', on);
-    }
-}
-
-function switchTrafficSub(name) {
-    if ((name !== 'tun' && name !== 'ip') || name === _tmonSub) return;
-    _tmonSub = name;
-    _tmonSyncSubtabs();
-    // each sub-tab reads a different source, at a different cadence
-    if (_isTrafficTabActive()) startTrafficMonitor();
 }
 
 function fmtTrafficBytes(n) {
@@ -7203,12 +7155,12 @@ function _tmonParse(out) {
     return r;
 }
 
-// Called when the Traffic tab is opened and whenever its sub-tab changes.
+// Called when Traffic or Hotspot is opened.
 function startTrafficMonitor() {
     _tmonHist = [];
-    _tmonSyncSubtabs();
-    const acts = document.getElementById('traffic-root-actions');
-    if (acts) acts.style.display = MV_NONROOT ? 'none' : '';
+    for (const id of ['traffic-root-actions', 'hotspot-data-hint']) {
+        document.getElementById(id).hidden = MV_NONROOT;
+    }
     renderTrafficChart();
     startTrafficPolling();
 }
@@ -9024,12 +8976,14 @@ function importPendingSublist() {
 })();
 
 
-// ===== Share proxy via Shizuku (non-root mode) =====
-// Hotspot / USB-tethering clients use the proxy without root. The app does the work
+// ===== Wi-Fi hotspot and USB tethering =====
+// Hotspot / USB-tethering clients use the proxy. The app does the work
 // (ShizukuHotspot.java); this card only shows its state (ksu.hotspotInfo) and starts / stops it.
 // Failures come back as "<code>|<detail>"; the code picks the localised hint.
 let _shizukuTimer = null;
 let _shizukuInfo = null;
+let _hotspotActionPending = false;
+let _hotspotLimitSaving = false;
 
 function initShizukuShare() {
     const k = window.ksu;
@@ -9044,11 +8998,55 @@ function initShizukuShare() {
         const ar = document.getElementById('shizuku-auto-row');
         if (ar) ar.style.display = 'none';
     }
-    document.getElementById('set-shizuku-wifi').checked = true;      // Wi-Fi hotspot is always shared (toggle hidden)
     document.getElementById('set-shizuku-usb').checked = advSettings.shizukuShareUsb === true;
     document.getElementById('set-shizuku-auto').checked = advSettings.shizukuShareAuto === true;
+    if (!_shizukuTimer) _shizukuTimer = setInterval(() => {
+        if (!document.hidden && _activeTrafficTab() === 'ip') refreshShizukuShare();
+    }, 3000);
+}
+
+function savedHotspotMaxClients() {
+    const n = advSettings.shizukuMaxClients;
+    return Number.isInteger(n) && n >= 0 && n <= 2147483647 ? n : 0;
+}
+
+function saveHotspotMaxClients() {
+    const form = document.getElementById('hotspot-limit-form');
+    if (_hotspotLimitSaving || !form.reportValidity()) return;
+    const input = document.getElementById('hotspot-max-clients');
+    const button = document.getElementById('hotspot-max-save');
+    const previous = savedHotspotMaxClients();
+    advSettings.shizukuMaxClients = input.valueAsNumber;
+    _hotspotLimitSaving = button.disabled = input.disabled = true;
     refreshShizukuShare();
-    if (!_shizukuTimer) _shizukuTimer = setInterval(() => { if (!document.hidden) refreshShizukuShare(); }, 3000);
+    writeFileB64(SETTINGS_FILE, utoa(JSON.stringify(advSettings)), (_out, _err, errno) => {
+        _hotspotLimitSaving = button.disabled = input.disabled = false;
+        if (errno !== 0) {
+            advSettings.shizukuMaxClients = previous;
+            showToast(t('hotspot_save_failed'), 'error');
+        } else {
+            showToast(t('toast_settings_saved'), 'success');
+        }
+        refreshShizukuShare();
+    });
+}
+
+function saveHotspotTether(input) {
+    if (MV_NONROOT) return;
+    const previous = advSettings.allowTether;
+    advSettings.allowTether = input.checked;
+    input.disabled = true;
+    writeFileB64(SETTINGS_FILE, utoa(JSON.stringify(advSettings)), (_out, _err, errno) => {
+        input.disabled = false;
+        if (errno !== 0) {
+            advSettings.allowTether = previous;
+            input.checked = previous !== false;
+            showToast(t('hotspot_save_failed'), 'error');
+            return;
+        }
+        showToast(t('toast_settings_saved'), 'success');
+        applyActiveConfig({ force: true, onlyIfRunning: true });
+    });
 }
 
 function saveShizukuShareSettings() {
@@ -9076,15 +9074,15 @@ function refreshShizukuShare() {
     _shizukuInfo = info;
     let msg, label, enabled = true;
     if (!info.supported) {
-        msg = t('shizuku_state_unsupported'); label = t('btn_shizuku_start'); enabled = false;
+        msg = t('shizuku_state_unsupported'); label = t('hotspot_start_wifi'); enabled = false;
     } else if (info.state === 'STARTING') {
-        msg = t('shizuku_state_starting'); label = t('btn_shizuku_stop');
+        msg = t('shizuku_state_starting'); label = t('hotspot_stop_wifi');
     } else if (info.state === 'ACTIVE') {
         msg = t('shizuku_state_active', {
             n: info.clientCount || 0,
             up: _shizukuFmtBytes(info.bytesUp), down: _shizukuFmtBytes(info.bytesDown)
         });
-        label = t('btn_shizuku_stop');
+        label = t('hotspot_stop_wifi');
     } else if (info.shizuku === 'not_installed' && !info.adbPaired && !info.root) {
         msg = t('shizuku_state_not_installed'); label = t('btn_shizuku_install');
     } else if (info.shizuku === 'not_running' && !info.adbPaired && !info.root) {
@@ -9092,15 +9090,15 @@ function refreshShizukuShare() {
     } else if (info.shizuku === 'permission' && !info.adbPaired && !info.root) {
         msg = t('shizuku_state_permission'); label = t('btn_shizuku_grant');
     } else if (info.state === 'ERROR') {
-        msg = _shizukuErrorText(info.code, info.detail); label = t('btn_shizuku_start');
+        msg = _shizukuErrorText(info.code, info.detail); label = t('hotspot_start_wifi');
     } else if (!info.engineRunning) {
-        msg = t('shizuku_state_engine_off'); label = t('btn_shizuku_start'); enabled = false;
+        msg = t('shizuku_state_engine_off'); label = t('hotspot_start_wifi'); enabled = false;
     } else {
-        msg = t('shizuku_state_ready'); label = t('btn_shizuku_start');
+        msg = t('shizuku_state_ready'); label = t('hotspot_start_wifi');
     }
-    txt.textContent = msg;
+    if (txt.textContent !== msg) txt.textContent = msg;
     btn.textContent = label;
-    btn.disabled = !enabled;
+    btn.disabled = !enabled || _hotspotActionPending || _hotspotLimitSaving;
 
     // adb pairing row: the way to share without Shizuku (needs ksu.hotspotOpenAdbPairing)
     const adbRow = document.getElementById('adb-pair-row');
@@ -9130,10 +9128,17 @@ function _shizukuErrorText(code, detail) {
 function shizukuShareAction() {
     const k = window.ksu;
     const info = _shizukuInfo;
-    if (!k || !info) return;
+    if (!k || !info || _hotspotActionPending || _hotspotLimitSaving) return;
     if (info.state === 'STARTING' || info.state === 'ACTIVE') {
-        window.__shizukuStopCb = () => { showToast(t('toast_shizuku_stopped'), 'success'); refreshShizukuShare(); };
+        _hotspotActionPending = true;
+        window.__shizukuStopCb = (errno, _out, err) => {
+            _hotspotActionPending = false;
+            if (errno === 0) showToast(t('toast_shizuku_stopped'), 'success');
+            else showToast(_shizukuErrorText('failed', String(err).replace(/^failed\|/, '')), 'error');
+            refreshShizukuShare();
+        };
         k.hotspotStop('__shizukuStopCb');
+        refreshShizukuShare();
         return;
     }
     if (!info.root && !info.adbPaired && (info.shizuku === 'not_installed' || info.shizuku === 'not_running')) { k.hotspotOpenShizuku(); return; }
@@ -9146,9 +9151,12 @@ function shizukuShareAction() {
     }
     const opts = JSON.stringify({
         wifi: true,
-        usb: document.getElementById('set-shizuku-usb').checked
+        usb: document.getElementById('set-shizuku-usb').checked,
+        maxClients: savedHotspotMaxClients()
     });
+    _hotspotActionPending = true;
     window.__shizukuStartCb = (errno, out, err) => {
+        _hotspotActionPending = false;
         if (errno === 0) {
             showToast(t('toast_shizuku_started'), 'success');
         } else {

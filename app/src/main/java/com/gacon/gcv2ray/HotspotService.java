@@ -72,7 +72,7 @@ import java.util.regex.Pattern;
 public final class HotspotService extends IHotspotService.Stub {
 
     /** Bump together with the AIDL: the app refuses a service process built from other code. */
-    static final int CONTRACT_VERSION = 1;
+    static final int CONTRACT_VERSION = 2;
 
     private static final String TAG = "MagicHotspot";
     private static final String SHELL_PACKAGE = "com.android.shell";
@@ -120,6 +120,7 @@ public final class HotspotService extends IHotspotService.Stub {
     private String detail = "not started";
     private boolean wantWifi = true;
     private boolean wantUsb = false;
+    private int maxClients;
 
     private Object tunInterface;               // android.net.TestNetworkInterface
     private ParcelFileDescriptor tunFd;
@@ -529,10 +530,12 @@ public final class HotspotService extends IHotspotService.Stub {
     private void parseOptions(String options) {
         wantWifi = true;
         wantUsb = false;
+        maxClients = 0;
         try {
             JSONObject o = new JSONObject(options == null || options.isEmpty() ? "{}" : options);
             wantWifi = o.optBoolean("wifi", true);
             wantUsb = o.optBoolean("usb", false);
+            maxClients = Math.max(0, o.optInt("maxClients", 0));
         } catch (JSONException ignored) {
         }
         if (!wantWifi && !wantUsb) wantWifi = true;
@@ -955,6 +958,7 @@ public final class HotspotService extends IHotspotService.Stub {
         List<Integer> types = new ArrayList<>();
         if (wantWifi) types.add(TETHERING_WIFI);
         if (wantUsb) types.add(TETHERING_USB);
+        Object wifiConfig = wantWifi && maxClients > 0 ? cappedWifiConfig() : null;
 
         // Stopping first makes the tethering stack re-run upstream selection. USB is only stopped
         // when it is up: stopping it with nothing running can reset the USB function.
@@ -967,7 +971,8 @@ public final class HotspotService extends IHotspotService.Stub {
 
         List<String> failures = new ArrayList<>();
         for (int t : types) {
-            String[] r = startTethering(t);
+            String[] r = t == TETHERING_WIFI && wifiConfig != null
+                    ? startViaWifiManager(wifiConfig) : startTethering(t);
             if ("ok".equals(r[0])) {
                 synchronized (started) {
                     started.add(t);
@@ -975,6 +980,9 @@ public final class HotspotService extends IHotspotService.Stub {
                 note(typeLabel(t) + " started");
             } else {
                 failures.add(typeLabel(t) + " did not start (" + r[1] + ")");
+                if (t == TETHERING_WIFI && wifiConfig != null) {
+                    throw new IllegalStateException(join(failures, "; "));
+                }
             }
         }
         if (snapshotStarted().isEmpty()) {
@@ -987,6 +995,7 @@ public final class HotspotService extends IHotspotService.Stub {
         while (System.currentTimeMillis() < deadline) {
             Set<Integer> now = tetheredTypes();
             for (int t : want) {
+                if (wifiConfig != null && t != TETHERING_WIFI) continue;
                 if (now.contains(t)) {
                     note("downstream tethered");
                     return;
@@ -1025,7 +1034,7 @@ public final class HotspotService extends IHotspotService.Stub {
     private String[] startTethering(int type) {
         String[] viaTethering = startViaTetheringManager(type);
         if ("ok".equals(viaTethering[0]) || type != TETHERING_WIFI) return viaTethering;
-        String[] viaWifi = startViaWifiManager();
+        String[] viaWifi = startViaWifiManager(null);
         if ("ok".equals(viaWifi[0])) return viaWifi;
         return new String[]{"fail", "tethering[" + viaTethering[1] + "]; wifiManager[" + viaWifi[1] + "]"};
     }
@@ -1092,14 +1101,27 @@ public final class HotspotService extends IHotspotService.Stub {
         return builderClass.getMethod("build").invoke(builder);
     }
 
-    /** WifiManager.startTetheredHotspot(null): the saved hotspot configuration. */
-    private String[] startViaWifiManager() {
+    /** Use the saved SSID, password and security mode with this session's connection limit. */
+    private Object cappedWifiConfig() throws Exception {
+        Object wifi = shell().getSystemService(Context.WIFI_SERVICE);
+        if (wifi == null) throw new IllegalStateException("wifi service unavailable");
+        Object saved = wifi.getClass().getMethod("getSoftApConfiguration").invoke(wifi);
+        if (saved == null) throw new IllegalStateException("cannot read the saved hotspot configuration");
+        Class<?> config = Class.forName("android.net.wifi.SoftApConfiguration");
+        Class<?> builderType = Class.forName("android.net.wifi.SoftApConfiguration$Builder");
+        Object builder = builderType.getConstructor(config).newInstance(saved);
+        builderType.getMethod("setMaxNumberOfClients", int.class).invoke(builder, maxClients);
+        return builderType.getMethod("build").invoke(builder);
+    }
+
+    /** A null configuration uses the Android settings. */
+    private String[] startViaWifiManager(Object config) {
         try {
             Object wifi = shell().getSystemService(Context.WIFI_SERVICE);
             if (wifi == null) return new String[]{"fail", "wifi service unavailable"};
             Class<?> cfg = Class.forName("android.net.wifi.SoftApConfiguration");
             Method m = wifi.getClass().getMethod("startTetheredHotspot", cfg);
-            Object accepted = m.invoke(wifi, new Object[]{null});
+            Object accepted = m.invoke(wifi, config);
             return Boolean.TRUE.equals(accepted)
                     ? new String[]{"ok", "startTetheredHotspot accepted"}
                     : new String[]{"fail", "startTetheredHotspot returned false"};

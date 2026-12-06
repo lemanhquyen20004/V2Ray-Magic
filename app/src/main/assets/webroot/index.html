@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GC V2Ray Control Board</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="fonts/be-vietnam-pro.css">
     <script src="theme.js"></script>
     <link rel="stylesheet" href="gc-neon.css">
 </head>
@@ -25,27 +26,6 @@
                         <option value="zh-tw">繁體中文</option>
                         <option value="ru">Русский</option>
                     </select>
-                </div>
-                <div class="tab-menu">
-                    <button type="button" id="tab-menu-btn" class="tab-menu-btn"
-                            aria-haspopup="menu" aria-expanded="false" aria-controls="tab-menu"
-                            data-i18n-aria="tab_menu" aria-label="Menu" onclick="toggleTabMenu(event)">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-                    </button>
-                    <div id="tab-menu" class="tab-menu-dropdown" role="menu" aria-labelledby="tab-menu-btn">
-                        <button type="button" role="menuitem" class="tab-menu-item active" aria-current="page" data-tab="tab-dashboard" onclick="switchTab('tab-dashboard', event)" data-i18n="tab_dashboard">Dashboard</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-settings" onclick="switchTab('tab-settings', event)" data-i18n="tab_settings">Traffic Settings</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-network" onclick="switchTab('tab-network', event)" data-i18n="tab_network">Network Settings</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-exclude" onclick="switchTab('tab-exclude', event)" data-i18n="tab_exclude">Exclude Apps</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-access" onclick="switchTab('tab-access', event)" data-i18n="tab_access">Access permissions</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-routing" onclick="switchTab('tab-routing', event)" data-i18n="tab_routing">Routing Settings</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-hosts" onclick="switchTab('tab-hosts', event)" data-i18n="tab_hosts">Custom Hosts</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-log" onclick="switchTab('tab-log', event)" data-i18n="tab_log">Xray Log</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-latency" onclick="switchTab('tab-latency', event)" data-i18n="tab_latency">Network Latency</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-traffic" onclick="switchTab('tab-traffic', event)" data-i18n="tab_traffic">Traffic Monitor</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-appsettings" onclick="switchTab('tab-appsettings', event)" data-i18n="tab_appsettings">App Settings</button>
-                        <button type="button" role="menuitem" class="tab-menu-item" data-tab="tab-about" onclick="switchTab('tab-about', event)" data-i18n="tab_about">About</button>
-                    </div>
                 </div>
                 </div>
             </div>
@@ -381,7 +361,7 @@
                 </div>
 
                 <div class="settings-group-box">
-                    <h4 data-i18n="group_network_os">Interfaces &amp; tethering</h4>
+                    <h4 data-i18n="group_network_os">Interfaces &amp; IPv6</h4>
                     <div class="setting-item-row">
                         <label><span data-i18n="lbl_networkmode">Apply Proxy On</span><small data-i18n="desc_networkmode">Restrict which network interfaces are routed through the proxy</small></label>
                         <select id="set-networkmode">
@@ -407,10 +387,6 @@
                         </div>
                     </div>
                     <div class="setting-item-row toggle-row">
-                        <label for="set-allowtether"><span data-i18n="lbl_allowtether">Allow Tether from Proxy</span><small data-i18n="desc_allowtether">Route tethered/hotspot clients through the proxy. Disable to let them bypass the proxy and use the direct connection.</small></label>
-                        <input type="checkbox" id="set-allowtether" checked>
-                    </div>
-                    <div class="setting-item-row toggle-row">
                         <label for="set-bypassvpn"><span data-i18n="lbl_bypassvpn">Bypass VpnService</span><small data-i18n="desc_bypassvpn">Let VpnService handle packets first (tun0 / tun+). Only the VPN app's own outgoing traffic is then handled by Xray.</small></label>
                         <input type="checkbox" id="set-bypassvpn" checked>
                     </div>
@@ -423,33 +399,6 @@
                             <label data-i18n="lbl_bypassiface_list">Interfaces (comma-separated)</label>
                             <input type="text" id="set-bypassiface-list" placeholder="tailscale0,wt0">
                         </div>
-                    </div>
-                </div>
-
-                <!-- Share proxy via Shizuku (non-root mode only, shown by initShizukuShare in main.js) -->
-                <div class="settings-group-box" id="shizuku-share-box" style="display:none">
-                    <h4 data-i18n="group_shizuku_share">Share proxy via Shizuku or adb</h4>
-                    <p class="lan-bypass-desc" data-i18n="desc_shizuku_share">Lets hotspot and USB-tethering clients use the proxy without root. Needs Shizuku running, Android 13+ (Android 11-12 only with an updated tethering module) and the proxy running.</p>
-                    <p class="lan-bypass-desc" id="shizuku-desc-root" style="display:none" data-i18n="desc_shizuku_share_root">Root mode: starts the sharing helper straight from the root shell, no Shizuku and no adb pairing.</p>
-                    <div class="setting-item-row">
-                        <label><span data-i18n="lbl_shizuku_status">Status</span><small id="shizuku-status-text">-</small></label>
-                        <button type="button" class="btn btn-secondary" id="shizuku-action-btn" onclick="shizukuShareAction()" data-i18n="btn_shizuku_start">Start sharing</button>
-                    </div>
-                    <div class="setting-item-row" id="adb-pair-row" style="display:none">
-                        <label><span data-i18n="lbl_adb_pair">adb pairing (no Shizuku)</span><small id="adb-status-text">-</small></label>
-                        <button type="button" class="btn btn-secondary" id="adb-pair-btn" onclick="adbPairAction()" data-i18n="btn_adb_pair">Pair</button>
-                    </div>
-                    <div class="setting-item-row toggle-row" style="display:none">
-                        <label for="set-shizuku-wifi"><span data-i18n="lbl_shizuku_wifi">Wi-Fi hotspot</span></label>
-                        <input type="checkbox" id="set-shizuku-wifi" checked onchange="saveShizukuShareSettings()">
-                    </div>
-                    <div class="setting-item-row toggle-row">
-                        <label for="set-shizuku-usb"><span data-i18n="lbl_shizuku_usb">USB tethering</span><small data-i18n="desc_shizuku_usb">Needs a USB cable connected to a computer.</small></label>
-                        <input type="checkbox" id="set-shizuku-usb" onchange="saveShizukuShareSettings()">
-                    </div>
-                    <div class="setting-item-row toggle-row" id="shizuku-auto-row">
-                        <label for="set-shizuku-auto"><span data-i18n="lbl_shizuku_auto">Start with the proxy</span><small data-i18n="desc_shizuku_auto">Share automatically whenever the proxy starts.</small></label>
-                        <input type="checkbox" id="set-shizuku-auto" onchange="saveShizukuShareSettings()">
                     </div>
                 </div>
 
@@ -984,16 +933,96 @@
             </section>
         </div>
 
-        <!-- ===== Traffic Monitor Tab: two sub-tabs (Tunnel per second / Devices) ===== -->
-        <div id="tab-traffic" class="tab-content">
-            <section class="latency-panel traffic-panel">
-                <div class="traffic-subtabs" role="tablist">
-                    <button type="button" role="tab" class="traffic-subtab active" id="traffic-subtab-tun" aria-selected="true" aria-controls="traffic-pane-tun" onclick="switchTrafficSub('tun')" data-i18n="traffic_sub_tun">Tunnel</button>
-                    <button type="button" role="tab" class="traffic-subtab" id="traffic-subtab-ip" aria-selected="false" aria-controls="traffic-pane-ip" onclick="switchTrafficSub('ip')" data-i18n="traffic_ip_stat_devices">Devices</button>
+        <!-- ===== Wi-Fi hotspot ===== -->
+        <div id="tab-hotspot" class="tab-content">
+            <div class="settings-group-box" id="shizuku-share-box" style="display:none">
+                <h3 data-i18n="gc_nav_hotspot">Wi-Fi hotspot</h3>
+                <p class="lan-bypass-desc" data-i18n="desc_shizuku_share">Lets hotspot and USB-tethering clients use the proxy without root. Needs Shizuku running, Android 13+ (Android 11-12 only with an updated tethering module) and the proxy running.</p>
+                <p class="lan-bypass-desc" id="shizuku-desc-root" style="display:none" data-i18n="desc_shizuku_share_root">Root mode: starts the sharing helper straight from the root shell, no Shizuku and no adb pairing.</p>
+                <div class="setting-item-row">
+                    <label><span data-i18n="lbl_shizuku_status">Status</span><small id="shizuku-status-text" role="status">-</small></label>
+                    <button type="button" class="btn btn-primary" id="shizuku-action-btn" onclick="shizukuShareAction()" data-i18n="hotspot_start_wifi">Turn on hotspot</button>
+                </div>
+                <form class="setting-item-row hotspot-max-row" id="hotspot-limit-form" onsubmit="event.preventDefault(); saveHotspotMaxClients()">
+                    <label for="hotspot-max-clients">
+                        <span data-i18n="hotspot_max_clients">Maximum connected devices</span>
+                        <small data-i18n="hotspot_max_hint">0 uses the Android setting. Applies the next time you turn on the hotspot.</small>
+                    </label>
+                    <div class="hotspot-max-controls">
+                        <input id="hotspot-max-clients" type="number" inputmode="numeric" min="0" max="2147483647" step="1" value="0" required>
+                        <button type="submit" class="btn btn-secondary" id="hotspot-max-save" data-i18n="hotspot_max_save">Save limit</button>
+                    </div>
+                </form>
+                <div class="setting-item-row" id="adb-pair-row" style="display:none">
+                    <label><span data-i18n="lbl_adb_pair">adb pairing (no Shizuku)</span><small id="adb-status-text">-</small></label>
+                    <button type="button" class="btn btn-secondary" id="adb-pair-btn" onclick="adbPairAction()" data-i18n="btn_adb_pair">Pair</button>
+                </div>
+                <div class="setting-item-row toggle-row">
+                    <label for="set-shizuku-usb"><span data-i18n="lbl_shizuku_usb">USB tethering</span><small data-i18n="desc_shizuku_usb">Needs a USB cable connected to a computer.</small></label>
+                    <input type="checkbox" id="set-shizuku-usb" onchange="saveShizukuShareSettings()">
+                </div>
+                <div class="setting-item-row toggle-row" id="shizuku-auto-row">
+                    <label for="set-shizuku-auto"><span data-i18n="lbl_shizuku_auto">Start with the proxy</span><small data-i18n="desc_shizuku_auto">Share automatically whenever the proxy starts.</small></label>
+                    <input type="checkbox" id="set-shizuku-auto" onchange="saveShizukuShareSettings()">
+                </div>
+            </div>
+
+            <section class="settings-group-box traffic-panel">
+                <div class="latency-toolbar">
+                    <div class="latency-toolbar-left">
+                        <span class="latency-status-dot" id="traffic-ip-dot"></span>
+                        <h4 data-i18n="traffic_ip_title">Traffic by device</h4>
+                    </div>
+                    <div class="traffic-actions" id="traffic-root-actions">
+                        <button type="button" class="traffic-btn" id="btn-traffic-limit-all" onclick="trafficSetLimitAll()" data-i18n="traffic_limit_all">Limit all devices</button>
+                        <button type="button" class="traffic-btn" onclick="resetTrafficCounters()" data-i18n="traffic_reset">Reset counters</button>
+                        <button type="button" class="traffic-btn" id="btn-traffic-toggle" onclick="toggleTrafficCounting()">Stop counting</button>
+                    </div>
                 </div>
 
-                <!-- sub-tab 1: everything crossing xraytun0, once per second -->
-                <div class="traffic-pane active" id="traffic-pane-tun" role="tabpanel">
+                <div class="ip-hunter-hint" id="traffic-ip-note"></div>
+                <p class="ip-hunter-hint" id="hotspot-data-hint" data-i18n="traffic_limit_hint">Based on what the device sends. Leave blank or enter 0 to remove the limit.</p>
+
+                <div class="latency-stats-row">
+                    <div class="latency-stat">
+                        <span class="latency-stat-label" data-i18n="hotspot_metered_devices">Metered devices</span>
+                        <span class="latency-stat-value" id="traffic-ip-count">&mdash;</span>
+                    </div>
+                    <div class="latency-stat">
+                        <span class="latency-stat-label" data-i18n="traffic_stat_up_rate">Upload speed</span>
+                        <span class="latency-stat-value" id="traffic-ip-rate">&mdash;</span>
+                    </div>
+                    <div class="latency-stat">
+                        <span class="latency-stat-label" data-i18n="hotspot_sent_total">Total sent</span>
+                        <span class="latency-stat-value" id="traffic-ip-total">&mdash;</span>
+                    </div>
+                    <div class="latency-stat">
+                        <span class="latency-stat-label" data-i18n="traffic_stat_down_rate">Download speed</span>
+                        <span class="latency-stat-value" id="traffic-ip-down-rate">&mdash;</span>
+                    </div>
+                    <div class="latency-stat">
+                        <span class="latency-stat-label" data-i18n="hotspot_received_total">Total received</span>
+                        <span class="latency-stat-value" id="traffic-ip-down-total">&mdash;</span>
+                    </div>
+                </div>
+
+                <div class="traffic-ip-section" id="traffic-ip-section">
+                    <div class="traffic-ip-list" id="traffic-ip-list"></div>
+                </div>
+            </section>
+
+            <div class="settings-group-box" id="hotspot-tether-settings">
+                    <div class="setting-item-row toggle-row">
+                        <label for="set-allowtether"><span data-i18n="lbl_allowtether">Allow Tether from Proxy</span><small data-i18n="desc_allowtether">Route tethered/hotspot clients through the proxy. Disable to let them bypass the proxy and use the direct connection.</small></label>
+                        <input type="checkbox" id="set-allowtether" checked onchange="saveHotspotTether(this)">
+                    </div>
+            </div>
+        </div>
+
+        <div id="tab-traffic" class="tab-content">
+            <section class="latency-panel traffic-panel">
+                <h3 data-i18n="traffic_sub_tun">Tunnel</h3>
+                <div id="traffic-pane-tun" class="traffic-tunnel-pane">
                     <div class="latency-toolbar">
                         <div class="latency-toolbar-left">
                             <span class="latency-status-dot" id="traffic-status-dot"></span>
@@ -1033,50 +1062,6 @@
                     </div>
 
                     <div class="ip-hunter-hint" id="traffic-extra"></div>
-                </div>
-
-                <!-- sub-tab 2: per device (IPs sharing a MAC merged), root only -->
-                <div class="traffic-pane" id="traffic-pane-ip" role="tabpanel">
-                    <div class="latency-toolbar">
-                        <div class="latency-toolbar-left">
-                            <span class="latency-status-dot" id="traffic-ip-dot"></span>
-                            <span class="ip-hunter-title" data-i18n="traffic_ip_title">Sent into the tunnel, by device</span>
-                        </div>
-                        <div class="traffic-actions" id="traffic-root-actions">
-                            <button type="button" class="traffic-btn" id="btn-traffic-limit-all" onclick="trafficSetLimitAll()" data-i18n="traffic_limit_all">Limit all devices</button>
-                            <button type="button" class="traffic-btn" onclick="resetTrafficCounters()" data-i18n="traffic_reset">Reset counters</button>
-                            <button type="button" class="traffic-btn" id="btn-traffic-toggle" onclick="toggleTrafficCounting()">Stop counting</button>
-                        </div>
-                    </div>
-
-                    <div class="ip-hunter-hint" id="traffic-ip-note"></div>
-
-                    <div class="latency-stats-row">
-                        <div class="latency-stat">
-                            <span class="latency-stat-label" data-i18n="traffic_ip_stat_devices">Devices</span>
-                            <span class="latency-stat-value" id="traffic-ip-count">&mdash;</span>
-                        </div>
-                        <div class="latency-stat">
-                            <span class="latency-stat-label" data-i18n="traffic_stat_up_rate">Upload speed</span>
-                            <span class="latency-stat-value" id="traffic-ip-rate">&mdash;</span>
-                        </div>
-                        <div class="latency-stat">
-                            <span class="latency-stat-label" data-i18n="traffic_stat_up_total">Sent into tunnel</span>
-                            <span class="latency-stat-value" id="traffic-ip-total">&mdash;</span>
-                        </div>
-                        <div class="latency-stat">
-                            <span class="latency-stat-label" data-i18n="traffic_stat_down_rate">Download speed</span>
-                            <span class="latency-stat-value" id="traffic-ip-down-rate">&mdash;</span>
-                        </div>
-                        <div class="latency-stat">
-                            <span class="latency-stat-label" data-i18n="traffic_stat_down_total">Received from tunnel</span>
-                            <span class="latency-stat-value" id="traffic-ip-down-total">&mdash;</span>
-                        </div>
-                    </div>
-
-                    <div class="traffic-ip-section" id="traffic-ip-section">
-                        <div class="traffic-ip-list" id="traffic-ip-list"></div>
-                    </div>
                 </div>
             </section>
         </div>
@@ -2138,7 +2123,50 @@ extras  uri, name, exclude</pre>
             <div id="loading-text" style="color: #fff; font-size: 15px; font-weight: 500;" data-i18n="loading_please_wait">Please wait...</div>
         </div>
     </div>
-<nav class="gc-nav" aria-label="Navigation"><button type="button" data-gc-tab="tab-dashboard" onclick="switchTab('tab-dashboard',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span data-i18n="tab_dashboard">Trang chủ</span></button><button type="button" data-gc-tab="tab-routing" onclick="switchTab('tab-routing',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h16M4 18h16M9 3v6M15 15v6M4 12h16"/></svg><span data-i18n="tab_routing">Định tuyến</span></button><button type="button" data-gc-tab="tab-traffic" onclick="switchTab('tab-traffic',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18M6 16v-4M12 16V5M18 16V9"/></svg><span data-i18n="tab_traffic">Lưu lượng</span></button><button type="button" data-gc-tab="tab-appsettings" onclick="switchTab('tab-appsettings',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6"/></svg><span data-i18n="tab_appsettings">Cài đặt</span></button></nav>
-<script src="gc-ui.js"></script>
+    <nav class="gc-nav" data-i18n-aria="tab_menu" aria-label="Navigation">
+        <button type="button" data-gc-tab="tab-dashboard" onclick="switchTab('tab-dashboard', event)">
+            <span class="gc-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/></svg></span>
+            <span data-i18n="gc_nav_home">Home</span>
+        </button>
+        <button type="button" data-gc-tab="tab-routing" onclick="switchTab('tab-routing', event)">
+            <span class="gc-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 6h11a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h11m-3-3 3 3-3 3"/><circle cx="5" cy="6" r="2"/></svg></span>
+            <span data-i18n="gc_nav_routing">Routing</span>
+        </button>
+        <button type="button" data-gc-tab="tab-traffic" onclick="switchTab('tab-traffic', event)">
+            <span class="gc-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 20h18M6 16v-4M12 16V5M18 16V9"/></svg></span>
+            <span data-i18n="gc_nav_traffic">Traffic</span>
+        </button>
+        <button type="button" data-gc-tab="tab-hotspot" onclick="switchTab('tab-hotspot', event)">
+            <span class="gc-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8a14 14 0 0 1 18 0M6 12a9.5 9.5 0 0 1 12 0m-9 4a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></svg></span>
+            <span data-i18n="gc_nav_hotspot">Hotspot</span>
+        </button>
+        <button type="button" id="tab-menu-btn" aria-haspopup="dialog" aria-expanded="false"
+                aria-controls="tab-menu" onclick="openTabMenu(event)">
+            <span class="gc-nav-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>
+            <span data-i18n="gc_nav_more">More</span>
+        </button>
+    </nav>
+
+    <dialog id="tab-menu" class="tab-menu-sheet" aria-labelledby="tab-menu-title">
+        <div class="tab-menu-heading">
+            <h2 id="tab-menu-title" data-i18n="tab_menu">Navigation menu</h2>
+            <button type="button" class="tab-menu-close" data-i18n-aria="btn_update_close"
+                    aria-label="Close" onclick="closeTabMenu()" autofocus>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+        <div class="tab-menu-grid">
+            <button type="button" class="tab-menu-item" data-tab="tab-appsettings" onclick="switchTab('tab-appsettings', event)" data-i18n="gc_nav_settings">Settings</button>
+            <button type="button" class="tab-menu-item" data-tab="tab-settings" onclick="switchTab('tab-settings', event)" data-i18n="tab_settings">Traffic Settings</button>
+            <button type="button" class="tab-menu-item" data-tab="tab-network" onclick="switchTab('tab-network', event)" data-i18n="tab_network">Network Settings</button>
+            <button type="button" class="tab-menu-item" data-tab="tab-exclude" onclick="switchTab('tab-exclude', event)" data-i18n="tab_exclude">Exclude Apps</button>
+            <button type="button" class="tab-menu-item" data-tab="tab-access" onclick="switchTab('tab-access', event)" data-i18n="tab_access">Access permissions</button>
+            <button type="button" class="tab-menu-item" data-tab="tab-hosts" onclick="switchTab('tab-hosts', event)" data-i18n="tab_hosts">Custom Hosts</button>
+            <button type="button" class="tab-menu-item" data-tab="tab-log" onclick="switchTab('tab-log', event)" data-i18n="tab_log">Xray Log</button>
+            <button type="button" class="tab-menu-item" data-tab="tab-latency" onclick="switchTab('tab-latency', event)" data-i18n="tab_latency">Network Latency</button>
+            <button type="button" class="tab-menu-item" data-tab="tab-about" onclick="switchTab('tab-about', event)" data-i18n="tab_about">About</button>
+        </div>
+    </dialog>
+    <script src="gc-ui.js"></script>
 </body>
 </html>

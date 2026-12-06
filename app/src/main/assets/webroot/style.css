@@ -69,8 +69,8 @@
     --md-motion-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
 
     /* Fonts */
-    --md-font-display: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
-    --md-font-body: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    --md-font-display: 'Be Vietnam Pro', 'Roboto', 'Segoe UI', sans-serif;
+    --md-font-body: 'Be Vietnam Pro', 'Roboto', 'Segoe UI', sans-serif;
     --md-font-mono: 'Roboto Mono', 'Courier New', monospace;
 
     /* Compat aliases for any inline styles */
@@ -313,95 +313,12 @@ header h1 {
 }
 .lang-switcher select:hover { border-color: var(--md-primary); }
 
-/* ===== Tab menu (dropdown, top-right of the app bar) ===== */
 .header-actions {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
     margin-left: 12px;
-}
-
-.tab-menu { position: relative; }
-
-.tab-menu-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    background: var(--md-surface-3);
-    border: 1px solid var(--md-outline-variant);
-    border-radius: var(--md-shape-full);
-    color: var(--md-on-surface-variant);
-    cursor: pointer;
-    transition: border-color .2s, color .2s;
-    -webkit-tap-highlight-color: transparent;
-}
-.tab-menu-btn:hover,
-.tab-menu-btn[aria-expanded="true"] {
-    border-color: var(--md-primary);
-    color: var(--md-primary);
-}
-.tab-menu-btn:focus-visible,
-.tab-menu-item:focus-visible {
-    outline: 2px solid var(--md-primary);
-    outline-offset: 2px;
-}
-
-.tab-menu-dropdown {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    z-index: 700;
-    min-width: 220px;
-    max-width: calc(100vw - 32px);
-    padding: 6px;
-    background: var(--md-surface-3);
-    border: 1px solid var(--md-outline-variant);
-    border-radius: var(--md-shape-md);
-    box-shadow: var(--md-shadow-3);
-    transform-origin: top right;
-    transform: scale(.95);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: transform .15s var(--md-motion-enter), opacity .15s var(--md-motion-enter), visibility 0s .15s;
-}
-.tab-menu-dropdown.show {
-    transform: scale(1);
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition-delay: 0s;
-}
-
-.tab-menu-item {
-    display: block;
-    width: 100%;
-    padding: 11px 14px;
-    background: none;
-    border: none;
-    border-radius: var(--md-shape-sm);
-    color: var(--md-on-surface);
-    font-family: var(--md-font-body);
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: .1px;
-    text-align: left;
-    cursor: pointer;
-    transition: background .15s;
-}
-.tab-menu-item:hover { background: var(--md-surface-5); }
-.tab-menu-item.active {
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
-    font-weight: 600;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tab-menu-dropdown { transition: none; }
 }
 
 /* Heads-up shown at the top of tabs whose Save does a full engine restart */
@@ -3367,38 +3284,24 @@ html.has-bg .category-group:has(> .nodes-list[style*="display: none"]) > .catego
 .access-log-item.bad .access-log-text { color: var(--md-warning); }
 
 /* ===== Traffic monitor tab ===== */
-/* Chrome-style sub-tabs: the active one is a raised card that merges into the panel below. */
-.traffic-subtabs {
-    display: flex;
-    gap: 4px;
-    border-bottom: 1px solid var(--md-outline-variant);
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-.traffic-subtabs::-webkit-scrollbar { display: none; }
-.traffic-subtab {
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 8px 18px;
-    margin-bottom: -1px;
-    border: 1px solid transparent;
-    border-bottom: none;
-    border-radius: var(--md-shape-md) var(--md-shape-md) 0 0;
-    background: transparent;
-    color: var(--md-on-surface-variant);
-    cursor: pointer;
-    white-space: nowrap;
-}
-.traffic-subtab:active { opacity: .7; }
-.traffic-subtab.active {
-    background: var(--md-surface-2);
-    border-color: var(--md-outline-variant);
+.traffic-tunnel-pane { display: contents; }
+
+.hotspot-max-row { flex-wrap: wrap; gap: 10px; }
+.hotspot-max-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.hotspot-max-controls input {
+    width: 76px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 1px solid var(--md-outline-variant);
+    border-radius: var(--md-shape-sm);
     color: var(--md-on-surface);
+    background: var(--md-surface-2);
+    font: inherit;
 }
-/* a pane adds no box of its own: its children stay in the panel's own column layout */
-.traffic-pane { display: none; }
-.traffic-pane.active { display: contents; }
+.hotspot-max-controls .btn { min-height: 44px; }
+#tab-hotspot .latency-toolbar { flex-wrap: wrap; gap: 8px; }
+#tab-hotspot .latency-toolbar h4 { margin: 0; }
+#traffic-root-actions[hidden] { display: none; }
 .traffic-iface {
     font-family: var(--md-font-mono);
     font-size: 16px;

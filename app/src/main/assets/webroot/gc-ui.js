@@ -5,6 +5,8 @@
     const elapsed = document.getElementById('gc-elapsed');
     const label = document.getElementById('gc-timer-label');
     const badge = document.getElementById('service-status');
+    const tabMenu = document.getElementById('tab-menu');
+    const tabMenuButton = document.getElementById('tab-menu-btn');
     let running = null, started = 0, pending = false, probeBusy = false, pendingAt = 0;
     const language = () => document.documentElement.lang || 'en';
     const labels = {en:'Connection time',vi:'Thời gian kết nối','zh-CN':'连接时长','zh-TW':'連線時間',ru:'Время подключения'};
@@ -43,13 +45,30 @@
         });
     }
     function syncNav() {
-        const active = document.querySelector('.tab-content.active');
-        document.querySelectorAll('[data-gc-tab]').forEach(b=>{
-            const yes = !!active && b.dataset.gcTab === active.id;
-            b.classList.toggle('gc-current',yes);
-            if (yes) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+        const activeId = document.querySelector('.tab-content.active')?.id;
+        const navId = activeId === 'tab-proxyinfo' ? 'tab-dashboard' : activeId;
+        document.querySelectorAll('[data-gc-tab]').forEach(button => {
+            const current = button.dataset.gcTab === navId;
+            button.classList.toggle('gc-current', current);
+            if (current) button.setAttribute('aria-current', 'page');
+            else button.removeAttribute('aria-current');
         });
+        tabMenuButton.classList.toggle('gc-current', !!tabMenu.querySelector('.tab-menu-item.active'));
     }
+
+    tabMenu.addEventListener('cancel', event => {
+        event.preventDefault();
+        closeTabMenu();
+    });
+    tabMenu.addEventListener('click', event => {
+        event.stopPropagation();
+        if (event.target !== tabMenu) return;
+        const bounds = tabMenu.getBoundingClientRect();
+        if (event.clientY < bounds.top || event.clientX < bounds.left || event.clientX > bounds.right) {
+            closeTabMenu();
+        }
+    });
+
     const ob = new MutationObserver(syncNav);
     document.querySelectorAll('.tab-content').forEach(el=>ob.observe(el,{attributes:true,attributeFilter:['class']}));
     syncNav();
