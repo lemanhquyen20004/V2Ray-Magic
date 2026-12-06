@@ -6,8 +6,8 @@
 
 GC V2Ray v1.1 adds the Wi-Fi hotspot tab, a connected-device limit and per-device data limits in Root mode. This Android test build uses debug signing.
 
-- [Download ARM64 APK](https://github.com/lemanhquyen20004/V2Ray-Magic/releases/download/gc-v2ray-v1.1/GC-V2Ray-v1.1-arm64-v8a.apk)
-- [Download universal APK](https://github.com/lemanhquyen20004/V2Ray-Magic/releases/download/gc-v2ray-v1.1/GC-V2Ray-v1.1-universal.apk)
+- [Download ARM64 APK](https://raw.githubusercontent.com/lemanhquyen20004/V2Ray-Magic/f6d4017d20c6e6ddc5d6d75076367b0d0777a3b8/GC-V2Ray-v1.1-arm64-v8a.apk)
+- [Download universal APK](https://raw.githubusercontent.com/lemanhquyen20004/V2Ray-Magic/f6d4017d20c6e6ddc5d6d75076367b0d0777a3b8/GC-V2Ray-v1.1-universal.apk)
 
 [GC V2Ray v1 Neon Lime downloads](https://github.com/lemanhquyen20004/V2Ray-Magic/tree/gc-v2ray-v1-neon-lime-apk) · [Earlier V2Ray-Magic releases](https://github.com/lemanhquyen20004/V2Ray-Magic/releases) · [Copyright and attribution](../COPYRIGHT.md)
 
