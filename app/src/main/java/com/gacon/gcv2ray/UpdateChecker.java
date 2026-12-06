@@ -25,7 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Update check against {@link #UPDATE_URL} (stable) or {@link #ALPHA_UPDATE_URL} (alpha builds).
+ * Update check against the GC V2Ray Android feed in {@link #UPDATE_URL}.
  *
  * The WebView is not allowed to touch the network (see MainActivity), so the request is made here, in the
  * app process, and only the parsed result goes back to the WebUI as JSON:
@@ -49,20 +49,9 @@ import java.util.concurrent.TimeUnit;
  */
 final class UpdateChecker {
 
-    /** Stable builds. */
-    static final String UPDATE_URL = "https://raw.githubusercontent.com/vincentng295/magic-v2ray-site/refs/heads/main/update.json";
-    /** Alpha builds (versionName "x-alpha-build-<hash>", stamped by CI on the alpha branch only). */
-    static final String ALPHA_UPDATE_URL = "https://raw.githubusercontent.com/vincentng295/Magic_V2Ray/refs/heads/alpha-build/update.json";
+    /** The fork's Android APK feed, separate from the legacy module feed. */
+    static final String UPDATE_URL = "https://raw.githubusercontent.com/lemanhquyen20004/V2Ray-Magic/refs/heads/main/gc-android-update.json";
     private static final String ALPHA_PREFIX = "x-alpha-build-";
-
-    /**
-     * Tried in order until one answers. raw.githubusercontent.com is blocked in some countries (China), so
-     * the rest are mirrors. Each must serve the same update.json over https.
-     */
-    private static String[] updateUrls(JSONObject cur) {
-        String u = cur.optString("name", "").startsWith(ALPHA_PREFIX) ? ALPHA_UPDATE_URL : UPDATE_URL;
-        return new String[]{u, "https://gh-proxy.com/" + u};
-    }
 
     /** Auto check is on until the user turns it off in App settings. */
     private static final boolean DEFAULT_AUTO = true;
@@ -82,10 +71,11 @@ final class UpdateChecker {
 
     private static final String PREFS = "update_prefs";
     private static final String K_AUTO = "auto";
-    private static final String K_LAST_CHECK = "last_check";
-    private static final String K_LAST_RESULT = "last_result";
-    private static final String K_NOTIFIED = "notified_code";
-    private static final String K_NOTIFIED_VER = "notified_version";
+    // Ignore checks cached by older builds that used the upstream feed; keep the auto-check setting.
+    private static final String K_LAST_CHECK = "gc_last_check";
+    private static final String K_LAST_RESULT = "gc_last_result";
+    private static final String K_NOTIFIED = "gc_notified_code";
+    private static final String K_NOTIFIED_VER = "gc_notified_version";
 
     private static final Object LOCK = new Object();
     private static boolean autoRunning;
@@ -138,7 +128,7 @@ final class UpdateChecker {
         JSONObject cur = current(c);
         JSONObject res = new JSONObject();
         try {
-            String body = fetchFirst(updateUrls(cur), MAX_BYTES);
+            String body = fetch(UPDATE_URL, MAX_BYTES);
             JSONObject j = new JSONObject(body);
             int code = j.optInt("versionCode", 0);
             String version = j.optString("version", "").trim();
@@ -189,7 +179,7 @@ final class UpdateChecker {
         long have = cur.optLong("code", 0);
         if (code != have) return code > have;
         String name = cur.optString("name", "").trim();
-        return !version.isEmpty() && !name.isEmpty() && !version.equals(name);
+        return version.startsWith(ALPHA_PREFIX) && name.startsWith(ALPHA_PREFIX) && !version.equals(name);
     }
 
     /**
