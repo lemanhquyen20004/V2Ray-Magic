@@ -100,6 +100,10 @@ const GATEWAY_LOCAL_HOST = "gateway.local";
 const LOCAL_DNS_HOST = "localdns";
 // Same list under a name with a dot, for clients that reject single-label host names.
 const LOCAL_DNS_HOST_DOTTED = "dns-gateway.local";
+// What dns.hosts["localdns"] holds when the device reports no resolver at all: "#3" is Xray's "fail this name
+// at once" entry (the rcode follows the hash; 3 = NXDOMAIN), so a DNS server that is written as the name localdns
+// fails immediately instead of being dialled at an address that is never reachable, and nothing leaks to an upstream DNS.
+const LOCAL_DNS_NO_RESOLVER_HOSTS = ["#3"];
 const EXPOSE_SOCKS_PORT_MIN = 1024;
 const EXPOSE_SOCKS_PORT_MAX = 65535;
 const STUB_DIR = MV_NONROOT ? ksu.stubdir() : "/mnt/runtime/magicv2ray";
@@ -207,11 +211,14 @@ let advSettings = {
     dnsServeExpiredTTL: 0,
     dnsDisableFallback: false,
     dnsDisableFallbackIfMatch: false,
-    dnsParallelQuery: true, // speed up DNS (Xray's own default is false)
+    dnsParallelQuery: false,
     dnsUseSystemHosts: false,
     // Resolve the outbound server's domain with the device's DNS before connecting and pin the
     // result in dns.hosts (see resolveOutboundViaSystemDns() in main.js). Default ON.
     dnsSystemResolveOutbound: true,
+    // DNS used for that lookup: comma-separated IPs; the word "localdns" stands for the device's own
+    // resolver (ksu.getSystemDnsServers). Default: localdns.
+    dnsOutboundDomain: "localdns, https://one.one.one.one/dns-query, https://dns.google/dns-query",
     localDns: false,
     fakeDnsLocal: false,
     // Professional mode: when true, config.json is taken verbatim from

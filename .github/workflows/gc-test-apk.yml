@@ -24,7 +24,7 @@ jobs:
             git -C "$path" checkout --detach "$sha"
             git -C "$path" submodule update --init --recursive
           }
-          restore core/xray-core https://github.com/vincentng295/Xray-core.git db05c1cc482fa42cbeb7c0b551e8d0e101b4a73f
+          restore core/xray-core https://github.com/vincentng295/Xray-core.git "$(git rev-parse HEAD:core/xray-core)"
           restore native/curl https://github.com/vincentng295/curl-android-build.git 2fe002cd77036dafad33a411b7b3c05f75038c67
       - uses: actions/setup-java@v4
         with:
