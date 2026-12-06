@@ -30,7 +30,6 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -300,14 +299,7 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(bg);
         LayoutInflater inflater = LayoutInflater.from(this);
 
-        // Welcome page: two cards, root and VPN (layout after AdAway's welcome page).
         welcomeView = inflater.inflate(R.layout.view_welcome, root, false);
-        fillFeatures(welcomeView.findViewById(R.id.features_root), inflater,
-                new int[]{R.string.feat_faster, R.string.feat_battery, R.string.feat_needs_root},
-                new boolean[]{true, true, false});
-        fillFeatures(welcomeView.findViewById(R.id.features_vpn), inflater,
-                new int[]{R.string.feat_slower, R.string.feat_background, R.string.feat_compatible},
-                new boolean[]{false, false, true});
         welcomeView.findViewById(R.id.card_root).setOnClickListener(v -> {
             // The mode is stored once root is confirmed (see startSetup), so a failed
             // root check never leaves the app locked to a mode that cannot run.
@@ -343,17 +335,6 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
-    }
-
-    /** Adds one "+ / -" row per entry to a mode card. */
-    private static void fillFeatures(ViewGroup parent, LayoutInflater inflater, int[] texts, boolean[] positive) {
-        for (int i = 0; i < texts.length; i++) {
-            View row = inflater.inflate(R.layout.item_feature, parent, false);
-            ((ImageView) row.findViewById(R.id.feature_icon))
-                    .setImageResource(positive[i] ? R.drawable.ic_feat_plus : R.drawable.ic_feat_minus);
-            ((TextView) row.findViewById(R.id.feature_text)).setText(texts[i]);
-            parent.addView(row);
-        }
     }
 
     private void showWelcome() {
