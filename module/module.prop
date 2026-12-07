@@ -4,5 +4,5 @@ version=v1.2
 versionCode=223
 author=HuskyDG @vincentng295
 description=A system-level transparent proxy routing engine using Xray-core
-updateJson=https://vincentng295.github.io/magic-v2ray-site/update.json
+updateJson=https://raw.githubusercontent.com/lemanhquyen20004/V2Ray-Magic/refs/heads/main/gc-android-update.json
 debug=0
