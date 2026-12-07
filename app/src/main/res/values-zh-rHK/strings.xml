@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">GC V2Ray</string>
+    <string name="app_name">GC-V2Ray</string>
     <string name="setup_checking_root">正在檢查 Root 權限…</string>
-    <string name="setup_checking_module">正在檢查 GC V2Ray 模組…</string>
+    <string name="setup_checking_module">正在檢查 GC-V2Ray 模組…</string>
     <string name="setup_installing">正在將模組安裝到 /data/adb/modules/magic_v2ray…</string>
     <string name="setup_starting">正在啟動服務…</string>
-    <string name="err_no_root">需要 Root 權限。\n\n請在 Magisk、KernelSU 或 APatch 中授予 GC V2Ray 超級使用者權限，然後點選「重試」。</string>
+    <string name="err_no_root">需要 Root 權限。\n\n請在 Magisk、KernelSU 或 APatch 中授予 GC-V2Ray 超級使用者權限，然後點選「重試」。</string>
     <string name="err_install">無法安裝模組。</string>
     <string name="reboot_hint">模組已更新。請重新啟動裝置以執行新引擎。</string>
     <string name="retry">重試</string>
     <string name="exit">結束</string>
-    <string name="tile_label">GC V2Ray</string>
+    <string name="tile_label">GC-V2Ray</string>
     <string name="tile_on">已開啟</string>
     <string name="tile_off">已關閉</string>
     <string name="tile_busy">處理中…</string>
@@ -23,7 +23,7 @@
     <string name="mode_vpn_description">使用 Android VPN，無須 Root 權限</string>
     <string name="mode_root_description">適用於已取得 Root 權限的裝置</string>
     <string name="err_no_root_title">需要 Root 權限</string>
-    <string name="err_no_root_body">請在 Magisk、KernelSU 或 APatch 中授予 GC V2Ray 超級使用者權限，然後點選「重試」。</string>
+    <string name="err_no_root_body">請在 Magisk、KernelSU 或 APatch 中授予 GC-V2Ray 超級使用者權限，然後點選「重試」。</string>
     <string name="err_install_title">設定失敗</string>
     <string name="vpn_channel">代理狀態</string>
     <string name="notif_title_on">代理已啟用</string>
@@ -53,7 +53,7 @@
     <string name="ext_unnamed">未命名的連線</string>
     <string name="ext_ended">已中斷外部連線</string>
     <string name="ext_no_session">沒有正在執行的外部連線</string>
-    <string name="ext_prompt_question">允許 %1$s 透過 GC V2Ray 連線？</string>
+    <string name="ext_prompt_question">允許 %1$s 透過 GC-V2Ray 連線？</string>
     <string name="ext_prompt_always">永遠允許</string>
     <string name="ext_prompt_once">僅允許一次</string>
     <string name="ext_prompt_deny">拒絕</string>
@@ -81,7 +81,7 @@
     <string name="ext_prompt_warn_loop">⚠ 此伺服器位於本裝置上。提供它的應用程式必須排除在 VPN 之外，否則它自己的流量會繞回自己。</string>
     <string name="update_channel">應用程式更新</string>
     <string name="update_notif_title">發現新版本</string>
-    <string name="update_notif_text">GC V2Ray %1$s 已發佈，輕按查看。</string>
+    <string name="update_notif_text">GC-V2Ray %1$s 已發佈，輕按查看。</string>
 
     <!-- adb pairing screen / notification -->
     <string name="adb_title">adb 配對</string>

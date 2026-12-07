@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">GC V2Ray</string>
+    <string name="app_name">GC-V2Ray</string>
     <string name="setup_checking_root">Checking root access…</string>
-    <string name="setup_checking_module">Checking the GC V2Ray module…</string>
+    <string name="setup_checking_module">Checking the GC-V2Ray module…</string>
     <string name="setup_installing">Installing the module to /data/adb/modules/magic_v2ray…</string>
     <string name="setup_starting">Starting the service…</string>
-    <string name="err_no_root">Root access is required.\n\nGrant superuser permission to GC V2Ray in Magisk, KernelSU or APatch, then tap Retry.</string>
+    <string name="err_no_root">Root access is required.\n\nGrant superuser permission to GC-V2Ray in Magisk, KernelSU or APatch, then tap Retry.</string>
     <string name="err_install">Could not install the module.</string>
     <string name="reboot_hint">Module updated. Reboot to run the new engine.</string>
     <string name="retry">Retry</string>
     <string name="exit">Exit</string>
-    <string name="tile_label">GC V2Ray</string>
+    <string name="tile_label">GC-V2Ray</string>
     <string name="tile_on">On</string>
     <string name="tile_off">Off</string>
     <string name="tile_busy">Working…</string>
@@ -23,7 +23,7 @@
     <string name="mode_vpn_description">Uses Android VPN. No root needed.</string>
     <string name="mode_root_description">For devices with root access</string>
     <string name="err_no_root_title">Root access required</string>
-    <string name="err_no_root_body">Grant superuser permission to GC V2Ray in Magisk, KernelSU or APatch, then tap Retry.</string>
+    <string name="err_no_root_body">Grant superuser permission to GC-V2Ray in Magisk, KernelSU or APatch, then tap Retry.</string>
     <string name="err_install_title">Setup failed</string>
     <string name="vpn_channel">Proxy status</string>
     <string name="notif_title_on">Proxy is active</string>
@@ -53,7 +53,7 @@
     <string name="ext_unnamed">an unnamed connection</string>
     <string name="ext_ended">External connection ended</string>
     <string name="ext_no_session">No external connection is running</string>
-    <string name="ext_prompt_question">Allow %1$s to connect through GC V2Ray?</string>
+    <string name="ext_prompt_question">Allow %1$s to connect through GC-V2Ray?</string>
     <string name="ext_prompt_always">Always allow</string>
     <string name="ext_prompt_once">Allow once</string>
     <string name="ext_prompt_deny">Deny</string>
@@ -91,7 +91,7 @@
     <string name="ext_ov_selected_node">Your selected node is kept</string>
     <string name="update_channel">App updates</string>
     <string name="update_notif_title">Update available</string>
-    <string name="update_notif_text">GC V2Ray %1$s is available. Tap to view.</string>
+    <string name="update_notif_text">GC-V2Ray %1$s is available. Tap to view.</string>
 
     <!-- adb pairing screen / notification -->
     <string name="adb_title">adb pairing</string>

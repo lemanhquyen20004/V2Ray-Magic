@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">GC V2Ray</string>
+    <string name="app_name">GC-V2Ray</string>
     <string name="setup_checking_root">Проверка root-доступа…</string>
-    <string name="setup_checking_module">Проверка модуля GC V2Ray…</string>
+    <string name="setup_checking_module">Проверка модуля GC-V2Ray…</string>
     <string name="setup_installing">Установка модуля в /data/adb/modules/magic_v2ray…</string>
     <string name="setup_starting">Запуск службы…</string>
-    <string name="err_no_root">Нужен root-доступ.\n\nПредоставьте GC V2Ray права суперпользователя в Magisk, KernelSU или APatch и нажмите «Повторить».</string>
+    <string name="err_no_root">Нужен root-доступ.\n\nПредоставьте GC-V2Ray права суперпользователя в Magisk, KernelSU или APatch и нажмите «Повторить».</string>
     <string name="err_install">Не удалось установить модуль.</string>
     <string name="reboot_hint">Модуль обновлён. Перезагрузите устройство, чтобы запустить новый движок.</string>
     <string name="retry">Повторить</string>
     <string name="exit">Выход</string>
-    <string name="tile_label">GC V2Ray</string>
+    <string name="tile_label">GC-V2Ray</string>
     <string name="tile_on">Вкл.</string>
     <string name="tile_off">Выкл.</string>
     <string name="tile_busy">Выполняется…</string>
@@ -23,7 +23,7 @@
     <string name="mode_vpn_description">Работает через VPN Android без root</string>
     <string name="mode_root_description">Для устройств с правами root</string>
     <string name="err_no_root_title">Нужен root-доступ</string>
-    <string name="err_no_root_body">Предоставьте GC V2Ray права суперпользователя в Magisk, KernelSU или APatch и нажмите «Повторить».</string>
+    <string name="err_no_root_body">Предоставьте GC-V2Ray права суперпользователя в Magisk, KernelSU или APatch и нажмите «Повторить».</string>
     <string name="err_install_title">Ошибка настройки</string>
     <string name="vpn_channel">Состояние прокси</string>
     <string name="notif_title_on">Прокси активен</string>
@@ -53,7 +53,7 @@
     <string name="ext_unnamed">безымянное подключение</string>
     <string name="ext_ended">Внешнее подключение завершено</string>
     <string name="ext_no_session">Внешних подключений нет</string>
-    <string name="ext_prompt_question">Разрешить %1$s подключаться через GC V2Ray?</string>
+    <string name="ext_prompt_question">Разрешить %1$s подключаться через GC-V2Ray?</string>
     <string name="ext_prompt_always">Всегда разрешать</string>
     <string name="ext_prompt_once">Разрешить один раз</string>
     <string name="ext_prompt_deny">Запретить</string>
@@ -81,7 +81,7 @@
     <string name="ext_prompt_warn_loop">⚠ Этот сервер находится на этом устройстве. Приложение, которое его обслуживает, нужно исключить из VPN, иначе его собственный трафик зациклится.</string>
     <string name="update_channel">Обновления приложения</string>
     <string name="update_notif_title">Доступно обновление</string>
-    <string name="update_notif_text">Доступна версия GC V2Ray %1$s. Нажмите, чтобы посмотреть.</string>
+    <string name="update_notif_text">Доступна версия GC-V2Ray %1$s. Нажмите, чтобы посмотреть.</string>
 
     <!-- adb pairing screen / notification -->
     <string name="adb_title">Сопряжение adb</string>
